@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>끌페스 취향표 생성기</title>
+  <!-- 고화질 이미지 저장을 위한 html2canvas 라이브러리 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      background-color: #f5f6f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+      color: #333;
+    }
+
+    /* 차트 포장 영역 (이미지로 저장되는 전체 영역) */
+    #chart-wrapper {
+      background-color: #ffffff;
+      padding: 30px 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: fit-content;
+    }
+
+    h1.chart-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 24px;
+      color: #1a1a1a;
+      letter-spacing: -0.5px;
+    }
+
+    table.rps-table {
+      border-collapse: collapse;
+      margin-bottom: 24px;
+      background-color: #ffffff;
+    }
+
+    table.rps-table th, table.rps-table td {
+      width: 70px;
+      height: 70px;
+      border: 1px solid #e1e4e8;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 15px;
+      font-weight: 600;
+      position: relative;
+      user-select: none;
+    }
+
+    table.rps-table th {
+      background-color: #f8f9fa;
+      color: #495057;
+    }
+
+    table.rps-table td.cell {
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    table.rps-table td.cell:hover {
+      outline: 2px solid #80bdff;
+      z-index: 1;
+    }
+
+    table.rps-table td.disabled {
+      background-color: #f1f3f5;
+      color: #adb5bd;
+      cursor: not-allowed;
+      font-weight: 400;
+    }
+
+    /* 하단 색상 설명 범례 (스포이드 및 설명 한 줄 배치) */
+    .legend-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 10px 16px;
+      background-color: #f8f9fa;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #495057;
+      margin-top: 4px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: background-color 0.15s ease;
+    }
+
+    .legend-item:hover, .legend-item.active {
+      background-color: #e9ecef;
+    }
+
+    .legend-item.active {
+      font-weight: 700;
+      outline: 1px solid #ced4da;
+    }
+
+    .color-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    /* 컨트롤 버튼 영역 */
+    .controls {
+      margin-top: 24px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-save {
+      background-color: #3b82f6;
+      color: white;
+    }
+
+    .btn-save:hover {
+      background-color: #2563eb;
+    }
+
+    .btn-reset {
+      background-color: #ef4444;
+      color: white;
+    }
+
+    .btn-reset:hover {
+      background-color: #dc2626;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 이미지로 저장되는 영역 시작 -->
+  <div id="chart-wrapper">
+    <h1 class="chart-title">끌페스 취향표</h1>
+
+    <table class="rps-table">
+      <thead>
+        <tr>
+          <th></th>
+          <th>승협</th>
+          <th>훈</th>
+          <th>재현</th>
+          <th>회승</th>
+          <th>동성</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- 1행: 승협 -->
+        <tr>
+          <th>승협</th>
+          <td class="disabled">-</td>
+          <td class="cell">혚뮤</td>
+          <td class="cell">혚학</td>
+          <td class="cell">혚쾌</td>
+          <td class="cell">혚멩</td>
+        </tr>
+        <!-- 2행: 훈 -->
+        <tr>
+          <th>훈</th>
+          <td class="cell">뮤혚</td>
+          <td class="disabled">-</td>
+          <td class="cell">뮤학</td>
+          <td class="cell">뮤쾌</td>
+          <td class="cell">뮤멩</td>
+        </tr>
+        <!-- 3행: 재현 -->
+        <tr>
+          <th>재현</th>
+          <td class="cell">학혚</td>
+          <td class="cell">학뮤</td>
+          <td class="disabled">-</td>
+          <td class="cell">학쾌</td>
+          <td class="cell">학멩</td>
+        </tr>
+        <!-- 4행: 회승 -->
+        <tr>
+          <th>회승</th>
+          <td class="cell">쾌혚</td>
+          <td class="cell">쾌뮤</td>
+          <td class="cell">쾌학</td>
+          <td class="disabled">-</td>
+          <td class="cell">쾌멩</td>
+        </tr>
+        <!-- 5행: 동성 -->
+        <tr>
+          <th>동성</th>
+          <td class="cell">멩혚</td>
+          <td class="cell">멩뮤</td>
+          <td class="cell">멩학</td>
+          <td class="cell">멩쾌</td>
+          <td class="disabled">-</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 하단 색상 스포이드 범례 -->
+    <div class="legend-container">
+      <div class="legend-item active" data-color="rgba(255, 0, 0, 0.5)">
+        <span class="color-dot" style="background-color: rgba(255, 0, 0, 0.5);"></span>
+        <span>빨간색 : OPS</span>
+      </div>
+      <div class="legend-item" data-color="rgba(255, 165, 0, 0.5)">
+        <span class="color-dot" style="background-color: rgba(255, 165, 0, 0.5);"></span>
+        <span>주황색 : 좋음</span>
+      </div>
+      <div class="legend-item" data-color="rgba(255, 255, 0, 0.5)">
+        <span class="color-dot" style="background-color: rgba(255, 255, 0, 0.5);"></span>
+        <span>노란색 : 가능</span>
+      </div>
+      <div class="legend-item" data-color="rgba(255, 255, 255, 0.5)">
+        <span class="color-dot" style="background-color: rgba(255, 255, 255, 0.5);"></span>
+        <span>흰색 : 관심없음</span>
+      </div>
+      <div class="legend-item" data-color="rgba(0, 0, 0, 0.5)">
+        <span class="color-dot" style="background-color: rgba(0, 0, 0, 0.5);"></span>
+        <span>검은색 : 지뢰</span>
+      </div>
+    </div>
+  </div>
+  <!-- 이미지 저장 영역 끝 -->
+
+  <!-- 하단 버튼 -->
+  <div class="controls">
+    <button id="save-btn" class="btn btn-save">🖼️ 이미지 저장</button>
+    <button id="reset-btn" class="btn btn-reset">🔄 초기화</button>
+  </div>
+
+  <script>
+    // 현재 선택된 색상 (기본값: 빨간색 OPS - 불투명도 50%)
+    let selectedColor = 'rgba(255, 0, 0, 0.5)';
+
+    // 범례 스포이드 클릭 시 선택할 색상 변경
+    const legendItems = document.querySelectorAll('.legend-item');
+    legendItems.forEach(item => {
+      item.addEventListener('click', () => {
+        legendItems.forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        selectedColor = item.getAttribute('data-color');
+      });
+    });
+
+    // 칸 클릭 시 선택된 색상(불투명도 50%)으로 배경 칠하기
+    const cells = document.querySelectorAll('.rps-table td.cell');
+    cells.forEach(cell => {
+      cell.addEventListener('click', () => {
+        const currentBg = cell.style.backgroundColor;
+        
+        // 동일한 색이 이미 칠해져 있으면 색 제거(토글), 아니면 지정된 불투명 색 적용
+        if (currentBg === selectedColor) {
+          cell.style.backgroundColor = '';
+          cell.style.color = '#333333';
+        } else {
+          cell.style.backgroundColor = selectedColor;
+          // 검은색(지뢰)일 때 글자 가독성을 위해 흰색 글씨 변경 옵션
+          if (selectedColor === 'rgba(0, 0, 0, 0.5)') {
+            cell.style.color = '#ffffff';
+          } else {
+            cell.style.color = '#333333';
+          }
+        }
+      });
+    });
+
+    // 초기화 버튼
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      cells.forEach(cell => {
+        cell.style.backgroundColor = '';
+        cell.style.color = '#333333';
+      });
+    });
+
+    // 이미지 저장 버튼 (html2canvas)
+    document.getElementById('save-btn').addEventListener('click', () => {
+      const chartWrapper = document.getElementById('chart-wrapper');
+      html2canvas(chartWrapper, {
+        scale: 2, // 2배율 고화질 저장
+        backgroundColor: '#ffffff'
+      }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = '끌페스_취향표.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+    });
+  </script>
+</body>
+</html>
